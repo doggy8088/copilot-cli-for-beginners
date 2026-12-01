@@ -11,31 +11,31 @@ weight: 6
 
 ![Chapter 05: Skills System](assets/chapter-header.png)
 
-> **如果 Copilot 能自動套用你團隊的最佳實踐，而不需要你每次都解釋，會怎麼樣？**
+> **如果 Copilot 能自動套用你們團隊的最佳實踐，而不需要你每次都解釋，會怎樣？**
 
-在本章中，你將學習 Agent 技能：Copilot 會在與你的任務相關時自動載入的指令資料夾。Agent 會改變 Copilot *思考的方式*，而技能則教 Copilot *完成任務的具體方法*。你將建立一個安全稽核技能，讓 Copilot 在你詢問安全性時自動套用，打造團隊標準的審查準則，確保程式碼品質一致，並學會技能如何在 Copilot CLI、VS Code 及 GitHub Copilot 雲端 agent 間運作。
+在本章中，你將學習 Agent 技能：Copilot 會在與你的任務相關時自動載入的指令資料夾。Agent 會改變 Copilot *思考的方式*，而技能則教 Copilot *完成任務的具體方法*。你將建立一個安全性稽核技能，讓 Copilot 在你詢問安全相關問題時自動套用，打造團隊標準的審查規範，確保程式碼品質一致，並學會技能如何在 Copilot CLI、VS Code 和 GitHub Copilot 雲端 Agent 上運作。
 
 ## 🎯 學習目標
 
 完成本章後，你將能夠：
 
-- 理解 Agent 技能的運作方式及適用時機
-- 以 SKILL.md 檔案建立自訂技能
+- 了解 Agent 技能的運作方式及適用時機
+- 使用 SKILL.md 檔案建立自訂技能
 - 使用來自共用儲存庫的社群技能
 - 知道何時該用技能、Agent 或 MCP
 
-> ⏱️ **預估時間**：約 55 分鐘（閱讀 20 分 + 實作 35 分）
+> ⏱️ **預估時間**：約 55 分鐘（閱讀 20 分鐘 + 實作 35 分鐘）
 
 ---
 
 ## 🧩 真實世界類比：電動工具
 
-一般用途的電鑽很實用，但專用的配件能讓它更強大。
+一把通用的電鑽很有用，但專用的配件能讓它更強大。
 <img src="assets/power-tools-analogy.png" alt="Power Tools - Skills Extend Copilot's Capabilities" width="800"/>
 
 技能的運作方式也是如此。就像根據不同工作更換電鑽頭一樣，你可以為 Copilot 加入不同任務的技能：
 
-| 技能配件 | 用途 |
+| 技能配件 | 目的 |
 |------------|---------|
 | `commit` | 產生一致的提交訊息 |
 | `security-audit` | 檢查 OWASP 漏洞 |
@@ -61,24 +61,24 @@ weight: 6
    copilot
    > /skills list
    ```
-   這會顯示 Copilot 能找到的所有技能，包括 CLI 內建的**內建技能**，以及來自你的專案和個人資料夾的技能。
+   這會顯示 Copilot 能找到的所有技能，包括 CLI 內建的**內建技能**，以及來自你專案和個人資料夾的技能。
 
-   > 💡 **內建技能**：Copilot CLI 隨附預先安裝的技能。例如，`customizing-copilot-cloud-agents-environment` 技能提供自訂 Copilot 雲端 agent 環境的指南。你不需要建立或安裝即可使用這些技能。執行 `/skills list` 查看可用技能。
+   > 💡 **內建技能**：Copilot CLI 內建 `customize-cloud-agent`，這是一個協助你設定 Copilot 雲端 Agent 執行環境的技能。執行 `/skills list` 來查看你這次會話有哪些技能可用。
 
-2. **看看實際的技能檔案：** 參考我們提供的 [code-checklist SKILL.md](../.github/skills/code-checklist/SKILL.md) 了解格式。它只是 YAML frontmatter 加上 markdown 指令說明。
+2. **看看實際的技能檔案：** 參考我們提供的 [code-checklist SKILL.md](../.github/skills/code-checklist/SKILL.md) 來了解格式。它就是 YAML frontmatter 加上 markdown 指令。
 
-3. **理解核心概念：** 技能是 Copilot 在你的提示詞符合技能描述時*自動*載入的任務專屬指令。你不需要手動啟用，只要自然地提問即可。
+3. **理解核心概念：** 技能是 Copilot 會在你的提示詞符合技能描述時*自動*載入的特定任務指令。你不需要手動啟用，只要自然地發問即可。
 
-## 理解技能
+## 了解技能
 
-Agent 技能是一個資料夾，內含指令、腳本與資源，Copilot 會在**與你的任務相關時自動載入**。Copilot 會讀取你的提示詞，檢查是否有技能符合，並自動套用相關指令。
+Agent 技能是包含指令、腳本與資源的資料夾，Copilot 會在**與你的任務相關時自動載入**。Copilot 會讀取你的提示詞，檢查有無符合的技能，並自動套用相關指令。
 
 ```bash
 copilot
 
 > Check books.py against our quality checklist
 # Copilot 偵測到這符合你的 "code-checklist" 技能
-# 並自動套用其 Python 品質檢查清單
+# 並自動套用 Python 品質檢查清單
 
 > Generate tests for the BookCollection class
 # Copilot 載入你的 "pytest-gen" 技能
@@ -86,14 +86,14 @@ copilot
 
 > What are the code quality issues in this file?
 # Copilot 載入你的 "code-checklist" 技能
-# 並依據團隊標準檢查
+# 並依團隊標準檢查
 ```
 
-> 💡 **關鍵洞見**：技能會根據你的提示詞是否符合技能描述**自動觸發**。只要自然提問，Copilot 就會在背後自動套用相關技能。你也可以直接呼叫技能，下一節會介紹。
+> 💡 **關鍵洞見**：技能會根據你的提示詞是否符合技能描述**自動觸發**。只要自然發問，Copilot 就會在背後自動套用相關技能。你也可以直接呼叫技能，下一節會介紹。
 
-> 🧰 **現成範本**：參考 [.github/skills](../.github/skills/) 資料夾，裡面有可直接複製貼上的簡易技能範例。
+> 🧰 **現成範本**：參考 [.github/skills](../.github/skills/) 資料夾，裡面有可直接複製貼上的簡單技能範例。
 
-### 直接以 Slash 指令呼叫
+### 直接使用 Slash 指令呼叫
 
 雖然自動觸發是技能的主要運作方式，你也可以用技能名稱作為 slash 指令**直接呼叫技能**：
 
@@ -105,11 +105,11 @@ copilot
 > /security-audit Check the API endpoints for vulnerabilities
 ```
 
-這讓你在需要確保使用特定技能時有明確的控制權。
+這讓你在需要時能明確指定要用哪個技能。
 
 #### 一則訊息中結合多個技能
 
-你可以在**同一則訊息中呼叫多個技能**，而且技能 slash 指令可以出現在提示詞的任何地方——不一定要在開頭。這在你想一次完成兩種檢查時很方便：
+你可以在**同一則訊息中呼叫多個技能**，而且技能 slash 指令可以出現在提示詞的任何地方——不一定要在開頭。當你想一次完成兩種不同檢查時很方便：
 
 ```
 > Check @samples/book-app-project/book_app.py with /code-checklist and also run /generate-tests for it
@@ -119,15 +119,15 @@ copilot
 
 Copilot 會在同一回應中套用每個指定的技能，省去你多次發送訊息的麻煩。
 
-> 💡 **小技巧**：將技能 slash 指令放在句子中你覺得最自然的位置即可。可以放在訊息開頭、中間或結尾。
+> 💡 **小技巧**：把技能 slash 指令放在句子中你覺得最自然的位置即可。可以放在開頭、中間或結尾。
 
-> 📝 **技能與 Agent 呼叫的差異**：不要混淆技能呼叫與 Agent 呼叫：
+> 📝 **技能與 Agent 呼叫方式差異**：不要把技能呼叫和 Agent 呼叫搞混：
 > - **技能**：`/skill-name <prompt>`，例如 `/code-checklist Check this file`
-> - **Agent**：`/agent`（從清單選擇）或 `copilot --agent <name>`（指令列）
+> - **Agent**：`/agent`（從清單選擇）或 `copilot --agent <name>`（命令列）
 >
-> 如果你同時有同名的技能與 Agent（例如 "code-reviewer"），輸入 `/code-reviewer` 會呼叫**技能**，而不是 Agent。
+> 如果你同時有同名的技能和 Agent（例如 "code-reviewer"），輸入 `/code-reviewer` 會呼叫**技能**，而不是 Agent。
 
-### 如何知道技能是否被使用？
+### 如何知道技能有被使用？
 
 你可以直接問 Copilot：
 
@@ -139,19 +139,19 @@ Copilot 會在同一回應中套用每個指定的技能，省去你多次發送
 
 ### 技能 vs Agent vs MCP
 
-技能只是 GitHub Copilot 擴充模型的一部分。以下是它們與 Agent 及 MCP 伺服器的比較。
+技能只是 GitHub Copilot 擴充模型的一部分。以下是它們與 Agent、MCP 伺服器的比較。
 
-> *暫時不用擔心 MCP。我們會在[第 06 章](../06-mcp-servers/)介紹。這裡先讓你了解技能在整體架構中的定位。*
+> *先不用擔心 MCP。我們會在[第 06 章](../06-mcp-servers/)介紹。這裡先列出，讓你了解技能在整體架構中的定位。*
 
 <img src="assets/skills-agents-mcp-comparison.png" alt="Comparison diagram showing the differences between Agents, Skills, and MCP Servers and how they combine into your workflow" width="800"/>
 
 | 功能 | 作用 | 適用時機 |
 |---------|--------------|-------------|
 | **Agent** | 改變 AI 的思考方式 | 需要跨多任務的專業知識時 |
-| **技能** | 提供特定任務指令 | 具體、可重複、步驟明確的任務 |
-| **MCP** | 連接外部服務 | 需要即時 API 資料時 |
+| **技能** | 提供特定任務指令 | 具體、可重複的細節步驟任務 |
+| **MCP** | 連接外部服務 | 需要 API 即時資料時 |
 
-Agent 用於廣泛專業知識，技能用於特定任務指令，MCP 則用於外部資料。Agent 在對話中可以同時使用一個或多個技能。例如，當你請 Agent 檢查程式碼時，它可能會自動套用 `security-audit` 技能和 `code-checklist` 技能。
+Agent 用於廣泛專業知識，技能用於特定任務指令，MCP 用於外部資料。Agent 在對話中可以同時用一個或多個技能。例如，當你請 Agent 檢查程式碼時，它可能會自動套用 `security-audit` 技能和 `code-checklist` 技能。
 
 > 📚 **深入了解**：完整技能格式與最佳實踐請參考官方文件 [About Agent Skills](https://docs.github.com/copilot/concepts/agents/about-agent-skills)。
 
@@ -159,9 +159,9 @@ Agent 用於廣泛專業知識，技能用於特定任務指令，MCP 則用於�
 
 ## 從手動提示到自動專業
 
-在學習如何建立技能之前，先看看*為什麼*值得學。當你看到一致性的提升後，"怎麼做" 就會更有意義。
+在學習如何建立技能之前，先來看看*為什麼*值得學會它們。當你看到一致性的提升後，「怎麼做」就會更有意義。
 
-### 沒有技能時：審查不一致
+### 沒有技能時：審查標準不一致
 
 每次程式碼審查，你可能都會漏掉某些項目：
 
@@ -169,10 +169,10 @@ Agent 用於廣泛專業知識，技能用於特定任務指令，MCP 則用於�
 copilot
 
 > Review this code for issues
-# 一般性審查——可能漏掉你團隊特別關心的問題
+# 一般性審查——可能會漏掉你團隊特別關注的問題
 ```
 
-或者你每次都要寫很長的提示詞：
+或者你每次都要打很長的提示詞：
 
 ```
 > Review this code checking for bare except clauses, missing type hints,
@@ -180,11 +180,11 @@ copilot
 > functions over 50 lines, print statements in production code...
 ```
 
-耗時：**30 秒以上**。一致性：**取決於記憶力**。
+花費時間：**30 秒以上**。一致性：**取決於記憶力**。
 
-### 有技能後：自動套用最佳實踐
+### 有了技能後：自動套用最佳實踐
 
-安裝 `code-checklist` 技能後，只要自然提問即可：
+安裝 `code-checklist` 技能後，只要自然發問即可：
 
 ```bash
 copilot
@@ -193,14 +193,14 @@ copilot
 ```
 
 **幕後發生的事**：
-1. Copilot 在你的提示詞中看到 "code quality" 和 "issues"
-2. 檢查技能描述，發現 `code-checklist` 技能符合
-3. 自動載入你團隊的品質檢查清單
-4. 套用所有檢查項目，無需你逐一列出
+1. Copilot 在你的提示詞中看到「code quality」和「issues」
+2. 檢查技能描述，發現你的 `code-checklist` 技能符合
+3. 自動載入你們團隊的品質檢查清單
+4. 全部檢查自動執行，不用你一一列舉
 
 <img src="assets/skill-auto-discovery-flow.png" alt="How Skills Auto-Trigger - 4-step flow showing how Copilot automatically matches your prompt to the right skill" width="800"/>
 
-*只要自然提問，Copilot 會自動比對並套用正確的技能。*
+*只要自然發問，Copilot 就會自動比對並套用正確的技能。*
 
 **輸出範例**：
 ```
@@ -226,7 +226,7 @@ copilot
 3 items need attention before merge
 ```
 
-**差異**：團隊標準每次都會自動套用，無需你手動輸入。
+**差異**：團隊標準每次都會自動套用，不用你再手動輸入。
 
 ---
 
@@ -235,15 +235,15 @@ copilot
 
 ![Skill Trigger Demo](assets/skill-trigger-demo.gif)
 
-*Demo 輸出會有所不同。你的模型、工具和回應可能與此不同。*
+*Demo 輸出會有所不同。你的模型、工具和回應可能與這裡展示的不同。*
 
 </details>
 
 ---
 
-## 一致性規模化：團隊 PR 審查技能
+## 大規模一致性：團隊 PR 審查技能
 
-假設你的團隊有一份 10 點 PR 檢查清單。沒有技能時，每個開發者都得記住這 10 點，總有人會漏掉。有了 `pr-review` 技能，整個團隊都能得到一致的審查：
+假設你們團隊有一份 10 點 PR 檢查清單。沒有技能時，每個開發者都要記住這 10 點，總有人會漏掉。有了 `pr-review` 技能，整個團隊都能獲得一致的審查：
 
 ```bash
 copilot
@@ -251,7 +251,7 @@ copilot
 > Can you review this PR?
 ```
 
-Copilot 會自動載入你團隊的 `pr-review` 技能並檢查所有 10 點：
+Copilot 會自動載入你們團隊的 `pr-review` 技能並檢查所有 10 點：
 
 ```
 PR Review: feature/user-auth
@@ -275,7 +275,7 @@ PR Review: feature/user-auth
 - [FAIL] API changes need OpenAPI spec update
 ```
 
-**威力**：每位團隊成員都能自動套用相同標準。新進人員也不用背檢查清單，技能會自動處理。
+**威力**：每位團隊成員都能自動套用相同標準。新進人員不用背清單，技能會自動處理。
 
 ---
 
@@ -283,17 +283,17 @@ PR Review: feature/user-auth
 
 <img src="assets/creating-managing-skills.png" alt="Human and robotic hands building a wall of glowing LEGO-like blocks representing skill creation and management" width="800"/>
 
-從 SKILL.md 檔案開始打造你的專屬技能。
+從 SKILL.md 檔案打造你自己的技能。
 
 ---
 
-## 技能儲存位置
+## 技能存放位置
 
 技能儲存在 `.github/skills/`（專案專屬）或 `~/.copilot/skills/`（使用者層級）。
 
 ### Copilot 如何尋找技能
 
-Copilot 會自動掃描以下位置尋找技能：
+Copilot 會自動掃描這些位置尋找技能：
 
 | 位置 | 範圍 |
 |----------|-------|
@@ -302,7 +302,7 @@ Copilot 會自動掃描以下位置尋找技能：
 
 ### 技能結構
 
-每個技能都放在自己的資料夾中，並有一個 `SKILL.md` 檔案。你也可以選擇加入腳本、範例或其他資源：
+每個技能都放在自己的資料夾，裡面有一個 `SKILL.md` 檔案。你也可以選擇性加入腳本、範例或其他資源：
 
 ```
 .github/skills/
@@ -314,11 +314,11 @@ Copilot 會自動掃描以下位置尋找技能：
         └── validate.sh
 ```
 
-> 💡 **小技巧**：資料夾名稱應與 SKILL.md frontmatter 的 `name` 欄位相同（小寫並用連字號）。
+> 💡 **小技巧**：資料夾名稱應與 SKILL.md frontmatter 的 `name` 欄位一致（小寫並用連字號）。
 
 ### SKILL.md 格式
 
-技能採用簡單的 markdown 格式，搭配 YAML frontmatter：
+技能使用簡單的 markdown 格式，搭配 YAML frontmatter：
 
 ```markdown
 ---
@@ -359,20 +359,20 @@ Provide issues as a numbered list with severity:
 
 **YAML 屬性說明：**
 
-| 屬性 | 必填 | 說明 |
+| 屬性 | 必要 | 說明 |
 |----------|----------|-------------|
 | `name` | **是** | 唯一識別名稱（小寫、空格用連字號） |
 | `description` | **是** | 技能用途及 Copilot 何時應該使用 |
 | `license` | 否 | 技能適用的授權條款 |
-| `argument-hint` | 否 | 給使用者的簡短提示，說明技能預期的參數（如 `"file path or code snippet"`） |
+| `argument-hint` | 否 | 顯示給使用者的簡短提示，說明技能預期的參數（例如："file path or code snippet"） |
 
-> 💡 **什麼是 `argument-hint`？** 當使用者直接呼叫技能（如 `/security-audit`）時，`argument-hint` 會作為佔位提示，告訴使用者接下來該輸入什麼——就像迷你說明。例如設為 `argument-hint: "file path to review"`，就會提示使用者在技能名稱後輸入檔案路徑。
+> 💡 **什麼是 `argument-hint`？** 當使用者直接呼叫技能（例如 `/security-audit`）時，`argument-hint` 文字會作為提示顯示，告訴使用者接下來要輸入什麼——就像迷你說明。例如設為 `argument-hint: "file path to review"`，就會提示使用者在技能名稱後輸入檔案路徑。
 
 > 📖 **官方文件**：[About Agent Skills](https://docs.github.com/copilot/concepts/agents/about-agent-skills)
 
 ### 建立你的第一個技能
 
-讓我們建立一個檢查 OWASP Top 10 漏洞的安全稽核技能：
+讓我們建立一個檢查 OWASP Top 10 漏洞的安全性稽核技能：
 
 ```bash
 # 建立技能資料夾
@@ -447,9 +447,9 @@ Security Audit: book-app-project
 
 ---
 
-## 撰寫好的技能描述
+## 撰寫良好的技能描述
 
-SKILL.md 的 `description` 欄位非常重要！Copilot 會依此判斷是否載入你的技能：
+SKILL.md 的 `description` 欄位非常重要！Copilot 就是靠它來決定是否載入你的技能：
 
 ```markdown
 ---
@@ -460,11 +460,11 @@ description: Use for security reviews, vulnerability scanning,
 ---
 ```
 
-> 💡 **小技巧**：請包含你平常問問題時會用到的關鍵字。如果你會說「security review」，就把「security review」寫進 description。
+> 💡 **小技巧**：請包含你平常會怎麼問問題的關鍵字。如果你會說「security review」，就把「security review」寫進 description。
 
-### 技能與 Agent 結合
+### 技能與 Agent 結合運作
 
-技能與 Agent 可協同運作。Agent 提供專業知識，技能則給予具體指令：
+技能與 Agent 可以搭配使用。Agent 提供專業知識，技能則提供具體指令：
 
 ```bash
 # 啟動 code-reviewer agent
@@ -472,7 +472,7 @@ copilot --agent code-reviewer
 
 > Check the book app for quality issues
 # code-reviewer agent 的專業知識
-# 結合你的 code-checklist 技能檢查清單
+# 結合 code-checklist 技能的檢查清單
 ```
 
 ---
@@ -487,11 +487,11 @@ copilot --agent code-reviewer
 
 ## 用 `copilot skill` 指令與 `/skills` 管理技能
 
-Copilot CLI 提供兩種技能管理方式。你可以在啟動 Copilot 前直接於終端機操作，也可以在 Copilot 互動會話中操作。
+Copilot CLI 提供兩種技能管理方式。你可以在啟動 Copilot 前直接從終端機操作，也可以在 Copilot 會話中操作。
 
 ### 方式一：`copilot skill`（終端機指令）
 
-`copilot skill` 子指令讓你直接在終端機管理技能，無需進入互動式 Copilot 會話。這對於腳本自動化、快速查詢或事前加裝技能很方便。
+`copilot skill` 子指令讓你直接在終端機管理技能，無需進入互動式 Copilot 會話。這對於腳本自動化、快速檢查或事前加入技能很方便。
 
 ```bash
 # 查看所有已安裝技能
@@ -505,9 +505,9 @@ copilot skill add https://example.com/skills/security-audit/SKILL.md
 copilot skill remove security-audit
 ```
 
-### 方式二：`/skills`（Copilot 會話中）
+### 方式二：`/skills`（Copilot 會話內）
 
-進入 Copilot 互動會話後，使用 `/skills`（或其快捷 `/skill`）即可管理技能，無需離開會話：
+進入互動式 Copilot 會話後，使用 `/skills`（或簡寫 `/skill`）即可管理技能，無需離開會話：
 
 | 指令 | 功能說明 |
 |---------|--------------|
@@ -517,14 +517,14 @@ copilot skill remove security-audit
 | `/skills remove <name>` | 停用或解除安裝技能 |
 | `/skills reload` | 編輯 SKILL.md 後重新載入技能 |
 
-> 💡 **`/skill` 快捷指令**：你可以輸入 `/skill` 取代 `/skills`——兩者等效。例如 `/skill list` 和 `/skills list` 功能相同。
+> 💡 **`/skill` 簡寫**：你可以輸入 `/skill` 取代 `/skills`——兩者等效。例如 `/skill list` 和 `/skills list` 功能相同。
 
-> 💡 **請記住**：你不需要每次提示都「啟用」技能。安裝後，只要提示詞符合描述，技能就會**自動觸發**。這些指令是用來管理技能的可用性，而不是用來使用技能。
+> 💡 **請記住**：你不需要每次提示都「啟用」技能。技能安裝後，只要提示詞符合描述就會**自動觸發**。這些指令是用來管理技能可用性，不是用來直接使用技能。
 
 ### 範例：查看你的技能
 
 ```bash
-# 終端機操作（無需互動會話）：
+# 從終端機（不需互動會話）：
 copilot skill list
 
 Project skills:
@@ -552,7 +552,7 @@ Location: .github/skills/security-audit/SKILL.md
 Description: Security-focused code review checking OWASP Top 10 vulnerabilities
 ```
 
-> 💡 **已停用技能**：標記為 `(disabled)` 的技能已安裝但目前未啟用。這些技能不會被提示詞觸發，直到重新啟用。可能原因包括 SKILL.md 設定有誤，或技能被明確停用。你可以透過 `/skills` 啟用或停用技能。
+> 💡 **已停用技能**：標註為 `(disabled)` 的技能已安裝但目前未啟用。它們不會被提示詞觸發，直到重新啟用。這可能是因為 SKILL.md 設定有誤，或技能被明確停用。你可以用 `/skills` 指令啟用/停用技能。
 
 ---
 
@@ -561,7 +561,7 @@ Description: Security-focused code review checking OWASP Top 10 vulnerabilities
 
 ![List Skills Demo](assets/list-skills-demo.gif)
 
-*Demo 輸出會有所不同。你的模型、工具和回應可能與此不同。*
+*Demo 輸出會有所不同。你的模型、工具和回應可能與這裡展示的不同。*
 
 </details>
 
@@ -578,7 +578,7 @@ Description: Security-focused code review checking OWASP Top 10 vulnerabilities
 Skills reloaded successfully.
 ```
 
-> 💡 **小知識**：即使你用 `/compact` 將對話歷史摘要，技能依然有效。無需在摘要後重新載入。
+> 💡 **補充說明**：即使你用 `/compact` 指令壓縮對話歷史，技能仍然有效。壓縮後不需重新載入技能。
 
 ---
 
@@ -594,7 +594,7 @@ Skills reloaded successfully.
 copilot
 
 > /plugin list
-# 顯示已安裝的外掛
+# 顯示已安裝外掛
 
 > /plugin marketplace
 # 瀏覽可用外掛
@@ -609,11 +609,11 @@ copilot
 copilot plugin marketplace update
 ```
 
-外掛可以同時包含多種功能。一個外掛可能包含相關的技能、Agent 和 MCP 伺服器設定，彼此協同運作。
+外掛可以同時包含多種功能。一個外掛可能會包含相關的技能、Agent 和 MCP 伺服器設定，讓它們協同運作。
 
 ### 社群技能儲存庫
 
-也有許多現成技能可從社群儲存庫取得：
+你也可以從社群儲存庫取得現成技能：
 
 - **[Awesome Copilot](https://github.com/github/awesome-copilot)** - 官方 GitHub Copilot 資源，包含技能文件與範例
 
@@ -632,7 +632,7 @@ gh skill install github/awesome-copilot ai-ready
 gh skill install github/awesome-copilot ai-ready --scope user
 ```
 
-> ⚠️ **安裝前請審查**：安裝技能前務必閱讀其 `SKILL.md`。技能會控制 Copilot 的行為，惡意技能可能指示 Copilot 執行有害指令或非預期修改程式碼。
+> ⚠️ **安裝前請審查**：安裝技能前務必閱讀其 `SKILL.md`。技能會控制 Copilot 的行為，惡意技能可能會指示 Copilot 執行有害指令或意外修改程式碼。
 
 ---
 
@@ -640,19 +640,19 @@ gh skill install github/awesome-copilot ai-ready --scope user
 
 <img src="../assets/practice.png" alt="Warm desk setup with monitor showing code, lamp, coffee cup, and headphones ready for hands-on practice" width="800"/>
 
-動手建立並測試你自己的技能，應用所學內容。
+動手建立並測試你自己的技能，應用所學。
 
 ---
 
-## ▶️ 自己動手試試看
+## ▶️ 自己動手試試
 
 ### 建立更多技能
 
-這裡有兩個不同模式的技能範例。請依「建立你的第一個技能」的 `mkdir` + `cat` 流程操作，或直接複製貼上到正確位置。更多範例請見 [.github/skills](../.github/skills)。
+這裡有兩個不同類型的技能範例。請依照「建立你的第一個技能」的 `mkdir` + `cat` 流程操作，或直接複製貼上到正確位置。更多範例請見 [.github/skills](../.github/skills)。
 
 ### pytest 測試產生技能
 
-這個技能可確保你的程式碼庫 pytest 結構一致：
+這個技能可確保你的程式庫 pytest 測試結構一致：
 
 ```bash
 mkdir -p .github/skills/pytest-gen
@@ -696,21 +696,20 @@ EOF
 ```bash
 mkdir -p .github/skills/pr-review
 
-```
 cat > .github/skills/pr-review/SKILL.md << 'EOF'
 ---
 name: pr-review
-description: 團隊標準 PR 審查清單
+description: Team-standard PR review checklist
 ---
 
-# PR 審查
+# PR Review
 
-依據團隊標準審查程式碼變更：
+根據團隊標準審查程式碼變更：
 
 ## 安全性檢查清單
 - [ ] 無硬編碼的秘密或 API 金鑰
 - [ ] 所有使用者資料皆有輸入驗證
-- [ ] 無裸露的 except 子句
+- [ ] 無裸露 except 子句
 - [ ] 日誌中無敏感資料
 
 ## 程式碼品質
@@ -718,12 +717,12 @@ description: 團隊標準 PR 審查清單
 - [ ] 生產環境程式碼中無 print 陳述式
 - [ ] 公開函式皆有型別註記
 - [ ] 檔案 I/O 使用 Context Manager
-- [ ] 無未附上 issue 參考的 TODO
+- [ ] 無未附議題參考的 TODO
 
 ## 測試
-- [ ] 新增程式碼有測試
+- [ ] 新增程式碼皆有測試
 - [ ] 邊界情境皆有涵蓋
-- [ ] 無未說明原因的跳過測試
+- [ ] 無未說明原因的略過測試
 
 ## 文件
 - [ ] API 變更有文件說明
@@ -733,45 +732,45 @@ description: 團隊標準 PR 審查清單
 ## 輸出格式
 請以以下格式提供結果：
 - ✅ 通過：看起來沒問題的項目
-- ⚠️ 警告：可改進的項目
-- ❌ 未通過：合併前必須修正的項目
+- ⚠️ 警告：可以改進的項目
+- ❌ 失敗：合併前必須修正的項目
 EOF
 ```
 
 ### 更進一步
 
-1. **Skill 創建挑戰**：建立一個 `quick-review` skill，進行三點檢查清單：
-   - 裸露的 except 子句
+1. **技能創建挑戰**：建立一個 `quick-review` 技能，執行三點檢查清單：
+   - 裸露 except 子句
    - 缺少型別註記
    - 變數名稱不明確
 
    測試方式：詢問「Do a quick review of books.py」
 
-2. **Skill 比較**：計時自己手動撰寫詳細安全性審查提示詞所需時間。然後只需詢問「Check for security issues in this file」，讓你的 security-audit skill 自動載入。這樣節省了多少時間？
+2. **技能比較**：計時你手動撰寫詳細安全性審查提示所需時間。然後只需詢問「Check for security issues in this file」，讓你的 security-audit 技能自動載入。技能幫你省下多少時間？
 
-3. **團隊 Skill 挑戰**：思考你們團隊的程式碼審查清單。能否將其編碼成一個 skill？寫下這個 skill 應該永遠檢查的三件事。
+3. **團隊技能挑戰**：思考你們團隊的程式碼審查清單。你能將它編碼成一個技能嗎？寫下這個技能應該永遠檢查的三件事。
 
-**自我檢查**：當你能解釋 `description` 欄位為何重要時（Copilot 會依此決定是否載入你的 skill），就代表你已經理解 skills 的運作。
+**自我檢查**：當你能解釋為什麼 `description` 欄位很重要時（它決定 Copilot 是否載入你的技能），你就真正理解技能了。
 
 ---
 
 ## 📝 作業
 
-### 主要挑戰：打造書籍摘要 Skill
+### 主要挑戰：打造書籍摘要技能
 
-上面的範例建立了 `pytest-gen` 和 `pr-review` 這兩個 skill。現在請練習創建一個完全不同類型的 skill：用來從資料產生格式化輸出的 skill。
+上面的範例建立了 `pytest-gen` 和 `pr-review` 技能。現在請練習創建一個完全不同類型的技能：用於從資料產生格式化輸出的技能。
 
-1. 列出你目前的 skills：執行 Copilot 並傳入 `/skills list`。你也可以用 `ls .github/skills/` 查看專案 skills，或用 `ls ~/.copilot/skills/` 查看個人 skills。
-2. 在 `.github/skills/book-summary/SKILL.md` 建立一個 `book-summary` skill，能產生書籍收藏的格式化 markdown 摘要
-3. 你的 skill 應該包含：
-   - 清楚的名稱與描述（description 對於比對非常重要！）
-   - 明確的格式規則（例如：使用 markdown 表格，欄位有 title、author、year、read status）
-   - 輸出慣例（例如：已讀用 ✅，未讀用 ❌，依年份排序）
-4. 測試 skill：`@samples/book-app-project/data.json Summarize the books in this collection`
-5. 驗證 skill 是否自動觸發，可用 `/skills list` 檢查
+1. 列出你目前的技能：執行 Copilot 並傳入 `/skills list`。你也可以用 `ls .github/skills/` 查看專案技能，或用 `ls ~/.copilot/skills/` 查看個人技能。
+2. 在 `.github/skills/book-summary/SKILL.md` 建立一個 `book-summary` 技能，產生書籍收藏的格式化 markdown 摘要
+3. 你的技能應包含：
+   - 清楚的名稱與描述（description 對於比對至關重要！）
+   - 明確的格式規則（例如：以 markdown 表格顯示書名、作者、年份、閱讀狀態）
+   - 輸出慣例（例如：閱讀狀態用 ✅/❌，依年份排序）
+4. 測試技能：`@samples/book-app-project/data.json Summarize the books in this collection`
+5. 驗證技能會自動觸發，方法是檢查 `/skills list`
 6. 嘗試用 `/book-summary Summarize the books in this collection` 直接呼叫
 
-**成功標準**：你有一個運作中的 `book-summary` skill，當你詢問書籍收藏時 Copilot 能自動套用它。
+**成功標準**：你有一個可用的 `book-summary` 技能，當你詢問書籍收藏時 Copilot 會自動套用。
 
 <details>
 <summary>💡 提示（點擊展開）</summary>
@@ -781,20 +780,20 @@ EOF
 ```markdown
 ---
 name: book-summary
-description: 產生書籍收藏的格式化 markdown 摘要
+description: Generate a formatted markdown summary of a book collection
 ---
 
-# 書籍摘要產生器
+# Book Summary Generator
 
-請依照以下規則產生書籍收藏的摘要：
+Generate a summary of the book collection following these rules:
 
-1. 輸出一個 markdown 表格，欄位包含：Title、Author、Year、Status
-2. 已讀書籍用 ✅，未讀書籍用 ❌
-3. 依年份排序（由舊到新）
-4. 底部加上總數統計
-5. 標註任何資料問題（如缺少作者、年份無效）
+1. Output a markdown table with columns: Title, Author, Year, Status
+2. Use ✅ for read books and ❌ for unread books
+3. Sort by year (oldest first)
+4. Include a total count at the bottom
+5. Flag any data issues (missing authors, invalid years)
 
-範例：
+Example:
 | Title | Author | Year | Status |
 |-------|--------|------|--------|
 | 1984 | George Orwell | 1949 | ✅ |
@@ -807,18 +806,18 @@ description: 產生書籍收藏的格式化 markdown 摘要
 ```bash
 copilot
 > @samples/book-app-project/data.json Summarize the books in this collection
-# 這個 skill 應該會根據 description 自動觸發
+# 技能應該會根據描述自動觸發
 ```
 
-**如果沒有觸發：** 請嘗試 `/skills reload`，然後再問一次。
+**如果沒有觸發：** 請嘗試 `/skills reload` 然後再問一次。
 
 </details>
 
-### 加分挑戰：Commit Message Skill
+### 加分挑戰：提交訊息技能
 
-1. 建立一個 `commit-message` skill，能產生格式一致的 conventional commit 訊息
-2. 將變更 staged 後測試：詢問「Generate a commit message for my staged changes」
-3. 撰寫 skill 文件並在 GitHub 上以 `copilot-skill` 標籤分享
+1. 建立一個 `commit-message` 技能，產生格式一致的 conventional commit 訊息
+2. 將變更暫存後測試：詢問「Generate a commit message for my staged changes」
+3. 撰寫技能文件並在 GitHub 上以 `copilot-skill` 標籤分享
 
 ---
 
@@ -827,18 +826,18 @@ copilot
 
 ### 常見錯誤
 
-| 錯誤 | 會發生什麼事 | 解法 |
-|------|--------------|------|
-| 檔名不是 `SKILL.md` | Skill 不會被辨識 | 檔案名稱必須完全是 `SKILL.md` |
-| `description` 欄位太模糊 | Skill 永遠不會自動載入 | Description 是主要的發現機制。請用明確的觸發關鍵字 |
-| frontmatter 缺少 `name` 或 `description` | Skill 載入失敗 | YAML frontmatter 必須包含這兩個欄位 |
-| 資料夾位置錯誤 | 找不到 skill | 請用 `.github/skills/skill-name/`（專案）或 `~/.copilot/skills/skill-name/`（個人） |
+| 錯誤 | 結果 | 修正方式 |
+|---------|--------------|-----|
+| 檔案名稱不是 `SKILL.md` | 技能無法被識別 | 檔案名稱必須正確為 `SKILL.md` |
+| `description` 欄位太模糊 | 技能永遠不會自動載入 | 描述是主要的發現機制。請使用明確的觸發關鍵字 |
+| frontmatter 缺少 `name` 或 `description` | 技能載入失敗 | YAML frontmatter 必須包含這兩個欄位 |
+| 資料夾位置錯誤 | 找不到技能 | 請使用 `.github/skills/skill-name/`（專案）或 `~/.copilot/skills/skill-name/`（個人） |
 
 ### 疑難排解
 
-**Skill 沒有被使用** - 如果 Copilot 沒有在預期時載入你的 skill：
+**技能未被使用** - 如果 Copilot 沒有在預期時使用你的技能：
 
-1. **檢查 description**：是否符合你的提問方式？
+1. **檢查描述**：是否與你的提問方式相符？
    ```markdown
    # 不佳：太模糊
    description: Reviews code
@@ -850,10 +849,10 @@ copilot
 
 2. **確認檔案位置**：
    ```bash
-   # 專案 skills
+   # 專案技能
    ls .github/skills/
 
-   # 個人 skills
+   # 使用者技能
    ls ~/.copilot/skills/
    ```
 
@@ -861,40 +860,40 @@ copilot
    ```markdown
    ---
    name: skill-name
-   description: Skill 的功能與使用時機
+   description: What the skill does and when to use it
    ---
 
-   # 指令說明寫這裡
+   # 指令內容
    ```
 
-**Skill 沒有出現在清單** - 請確認資料夾結構：
+**技能未出現** - 請確認資料夾結構：
 ```
 .github/skills/
 └── my-skill/           # 資料夾名稱
-    └── SKILL.md        # 必須完全命名為 SKILL.md（區分大小寫）
+    └── SKILL.md        # 必須正確命名為 SKILL.md（區分大小寫）
 ```
 
-建立或編輯 skill 後請執行 `/skills reload` 以確保變更生效。
+建立或編輯技能後請執行 `/skills reload` 以確保變更生效。
 
-**測試 skill 是否有載入** - 直接詢問 Copilot：
+**測試技能是否載入** - 直接詢問 Copilot：
 ```
 > What skills do you have available for checking code quality?
-# Copilot 會描述它找到的相關 skills
+# Copilot 會描述它找到的相關技能
 ```
 
-**如何確認 skill 是否真的有作用？**
+**如何確認技能真的有運作？**
 
-1. **檢查輸出格式**：如果你的 skill 指定了輸出格式（如 `[CRITICAL]` 標籤），請在回應中尋找這些標記
-2. **直接詢問**：取得回應後問「Did you use any skills for that?」
-3. **比較有無 skill 差異**：用 `--no-custom-instructions` 執行同樣的提示詞，觀察差異：
+1. **檢查輸出格式**：如果你的技能有指定輸出格式（如 `[CRITICAL]` 標籤），請在回應中尋找這些標記
+2. **直接詢問**：收到回應後問「Did you use any skills for that?」
+3. **有無技能比較**：用 `--no-custom-instructions` 執行相同提示，觀察差異：
    ```bash
-   # 有 skills
+   # 有技能
    copilot --allow-all -p "Review @file.py for security issues"
 
-   # 無 skills（基準比較）
+   # 無技能（基準比較）
    copilot --allow-all -p "Review @file.py for security issues" --no-custom-instructions
    ```
-4. **檢查特定檢查項目**：如果 skill 包含特定檢查（如「函式超過 50 行」），請確認這些內容是否出現在輸出中
+4. **檢查特定檢查項目**：如果你的技能包含特定檢查（如「函式超過 50 行」），請確認這些內容有出現在輸出中
 
 </details>
 
@@ -902,22 +901,22 @@ copilot
 
 # 摘要
 
-## 🔑 重點整理
+## 🔑 重要重點
 
-1. **Skills 會自動載入**：當你的提示詞符合 skill 的 description，Copilot 會自動載入
-2. **可直接呼叫**：也可用 `/skill-name` slash 指令直接呼叫 skill
-3. **SKILL.md 格式**：YAML frontmatter（name、description、可選 license、argument-hint）加上 markdown 指令說明
-4. **位置很重要**：`.github/skills/` 適合專案／團隊共用，`~/.copilot/skills/` 適合個人使用
-5. **Description 是關鍵**：請用自然提問方式撰寫 description
-6. **管理 skills 有兩種方式**：可用終端機的 `copilot skill`，或在會話中用 `/skills`（快捷指令：`/skill`）
+1. **技能是自動的**：當你的提示詞符合技能描述時，Copilot 會自動載入
+2. **可直接呼叫**：你也可以用 `/skill-name` slash 指令直接呼叫技能
+3. **SKILL.md 格式**：YAML frontmatter（name、description、可選 license、argument-hint）加上 markdown 指令內容
+4. **位置很重要**：專案／團隊共用用 `.github/skills/`，個人用 `~/.copilot/skills/`
+5. **描述是關鍵**：請用自然提問方式撰寫描述，方便比對
+6. **管理技能有兩種方式**：可用終端機的 `copilot skill` 或在會話中用 `/skills`（快捷：`/skill`）
 
-> 📋 **快速參考**：完整指令與快捷鍵請參見 [GitHub Copilot CLI command reference](https://docs.github.com/en/copilot/reference/cli-command-reference)。
+> 📋 **快速參考**：完整指令與快捷鍵請見 [GitHub Copilot CLI 指令參考](https://docs.github.com/en/copilot/reference/cli-command-reference)。
 
 ---
 
 ## ➡️ 接下來
 
-Skills 讓 Copilot 能自動載入指令擴充功能。但如果要連接外部服務呢？這時就需要 MCP。
+技能讓 Copilot 能自動載入指令，擴展其能力。但如果要連接外部服務呢？這時就需要 MCP 了。
 
 在 **[第 06 章：MCP 伺服器](../06-mcp-servers/README.md)**，你將學到：
 
